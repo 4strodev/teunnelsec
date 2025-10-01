@@ -35,7 +35,7 @@ class DeviceConfig:
         self._address = value
 
 
-def gen_private_key():
+def gen_private_key() -> str:
     result = subprocess.run(
         ["wg", "genkey"],
         capture_output=True,
@@ -45,7 +45,7 @@ def gen_private_key():
     return result.stdout.strip()
 
 
-def gen_public_key(private_key: str):
+def gen_public_key(private_key: str) -> str:
     result = subprocess.run(
         ["wg", "pubkey"],
         input=private_key,
@@ -56,20 +56,29 @@ def gen_public_key(private_key: str):
     return result.stdout.strip()
 
 
-def get_peers():
+def input_bool(message: str) -> bool:
     while True:
-        option = input(
-            "Do you want to configure peers now? (Y/n): ").strip().lower()
+        option = input(message).strip().lower()
         if option in ['y', '', 'yes']:
-            break
+            return True
         if option in ['n', 'no']:
-            return
+            return False
         else:
             print("only 'y' or 'n'")
 
-    input("Host: ")
-    input("Port: ")
-    input("Publich Key: ")
+
+def get_peers() -> list[Peer]:
+    peers: list[Peer] = []
+
+    while input_bool("Add a peer? (Y/n): "):
+        host = input("Host: ")
+        port = input("Port: ")
+        public_key = input("Public Key: ")
+
+        peer = Peer(host, port, public_key)
+        peers.append(peer)
+
+    return peers
 
 
 def main():
@@ -82,9 +91,9 @@ def main():
     device_config = DeviceConfig(
         device_name, private_key, public_key, address)
 
-    get_peers()
+    peers = get_peers()
 
-    print(device_config)
+    print(device_config, peers)
 
 
 if __name__ == "__main__":
